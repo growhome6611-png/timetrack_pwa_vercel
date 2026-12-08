@@ -8,7 +8,8 @@ CAU TRUC DEPLOY:
   manifest.webmanifest
   service-worker.js
   vercel.json
-  icons/
+  icon-192.png
+  icon-512.png
   api/
     _helpers.js
     google-login.js
@@ -53,3 +54,6 @@ Giu cac scope:
 - profile
 - https://www.googleapis.com/auth/drive.file
 Khong can cap quyen drive toan bo.
+
+BAN SUA DANG NHAP V6 (2026-12-08): xem HUONG_DAN_CAP_NHAT_V6.txt.
+include_granted_scopes=false; cac API khong duoc cache.

@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quản Lý & Theo Dõi Thời Gian Cá Nhân</title>
     <meta name="theme-color" content="#4338ca">
-    <meta name="app-version" content="timetrack-drive-v2">
+    <meta name="app-version" content="timetrack-v6-login-fix-20261208">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Quản Lý Thời Gian">
     <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/icon-192.png">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -1190,7 +1190,7 @@
             if (btn) btn.classList.add('hidden');
         });
         if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));
+            window.addEventListener('load', () => navigator.serviceWorker.register('/service-worker.js', { updateViaCache: 'none' }).then(reg => reg.update()).catch(()=>{}));
         }
     </script>
 
@@ -1246,7 +1246,7 @@
     }
 
     async function apiJson(url, options={}) {
-        const r = await fetch(url, { credentials:'include', ...options });
+        const r = await fetch(url, { credentials:'include', ...options, cache:'no-store' });
         if(r.status === 204) return null;
         const text = await r.text();
         let data = null;

@@ -1,0 +1,37 @@
+TIMETRACK V6 — KẾT QUẢ KIỂM TRA
+Ngày: 08/12/2026
+
+Node.js v24.22.3
+Lệnh: node --test tests/auth.test.cjs tests/service-worker.test.cjs
+Kết quả: 28 đạt, 0 lỗi.
+
+17 kiểm tra OAuth/Drive:
+- Scope cố định, include_granted_scopes=false ở đăng nhập và đổi tài khoản.
+- Tham số URL không chèn thêm quyền hoặc đổi redirect URI.
+- Mỗi lần đăng nhập có state riêng; callback từ chối state sai trước khi đổi token.
+- Giữ cấp token, phiên tài khoản và làm mới access token.
+- Không dùng lại refresh token của lần đăng nhập cũ nếu không có token mới.
+- Từ chối kết nối Drive khi Google trả về danh sách quyền thiếu drive.file.
+- Đổi/thoát tài khoản chỉ xóa phiên cục bộ; không thu hồi quyền Google chung.
+- API tài khoản và dữ liệu trả no-store; không trả token về frontend.
+
+11 kiểm tra cache/service worker:
+- Login, callback, session, Drive API đi thẳng ra mạng, không nhận HTML cache.
+- Trang có kết quả OAuth và các URL Google không được lưu vào cache.
+- Giao diện chính và tài nguyên công khai vẫn có thể dùng ngoại tuyến.
+- Không lưu redirect, lỗi hoặc dữ liệu riêng tư vào cache giao diện.
+- Tài nguyên CDN công khai có thể được lưu với credentials: omit.
+- Chỉ dọn các cache timetrack-* của phiên bản cũ.
+
+Kiểm tra bổ sung:
+- Tất cả JavaScript API, service worker và 3 khối JavaScript trong index.html
+  đều vượt qua node --check.
+- manifest.webmanifest và vercel.json là JSON hợp lệ.
+- So sánh giao diện với V5: chỉ đổi mã phiên bản, đường dẫn icon, cập nhật service
+  worker và chế độ cache cho API; giữ nguyên logic nhật ký, biểu đồ và dữ liệu.
+- Gói Full có đủ index, manifest, icon, service worker, cấu hình Vercel và 6 API.
+
+GIỚI HẠN XÁC MINH
+Google được mô phỏng trong bài kiểm tra bằng thông tin giả. Chưa kiểm thử bằng
+Gmail thật và chưa triển khai lên Vercel trong phiên này. Sau khi deploy, cần
+kiểm tra đăng nhập và đồng bộ thực tế trên thiết bị người dùng.

@@ -1,0 +1,73 @@
+TIMETRACK V6 — SỬA ĐĂNG NHẬP GOOGLE
+Ngày: 08/12/2026
+
+1. LỖI ĐƯỢC XỬ LÝ
+Ảnh báo Google 400 invalid_request: yêu cầu chứa cả drive.file và youtube.readonly.
+Mã đăng nhập cũ chỉ liệt kê Drive nhưng bật include_granted_scopes=true. Google có
+thể tự gộp các quyền đã cấp trước đó trong cùng dự án, kể cả qua OAuth client khác.
+Bản này đặt include_granted_scopes=false; cố định các quyền openid, email, profile
+và https://www.googleapis.com/auth/drive.file cho mọi lần đăng nhập/đổi tài khoản.
+Đây là sửa mã nguồn dựa trên V5 và API từ gói V4 đầy đủ. Chưa xác minh đăng nhập
+thật trên bản Production bằng tài khoản người dùng.
+
+2. CHỌN GÓI CẬP NHẬT
+- TimeTrack_Login_Fix_V6_Full.zip: bộ mã hoàn chỉnh, giữ giao diện V5 (đồng hồ chọn
+  giờ, thời lượng tự tính, thống kê, biểu đồ chi tiết nhóm công việc).
+- TimeTrack_Login_Patch_V6.zip: bản vá đăng nhập/cache, dùng khi muốn giữ nguyên
+  index.html đang chạy. Giải nén và chép đè các tệp cùng đường dẫn; không thay toàn
+  bộ repository bằng chỉ gói vá. Gói vá không chứa index.html hay dữ liệu cá nhân.
+
+Gói V5 trước chỉ có index.html, ảnh biểu tượng và các bản HTML sao lưu, thiếu api/,
+manifest, cấu hình Vercel và service worker. Gói Full đã bổ sung lại các thành phần
+này từ V4 và áp dụng bản sửa. Các bản HTML sao lưu không có trong gói mới.
+
+3. CÁCH CẬP NHẬT PROJECT HIỆN TẠI
+1) Giải nén gói đã chọn trên máy tính.
+2) Trong repository GitHub đang liên kết Vercel, chép đè các tệp đúng vị trí.
+   api/google-login.js phải nằm trong thư mục api ở thư mục gốc của project.
+   Giữ nguyên project, domain và các biến môi trường đang dùng. Không chỉ thay
+   index.html: lỗi này nằm ở mã API đăng nhập phía máy chủ.
+3) Commit lên nhánh Production; chờ Vercel deploy thành công. Nếu cập nhật bằng
+   cách khác, redeploy đúng project và bảo đảm bản mới ở Production.
+4) Mở lại https://timetrack-one-xi.vercel.app/ khi có mạng, tải lại trang, đóng rồi
+   mở lại ứng dụng và bấm Đăng nhập Google. Chọn Gmail và cấp quyền Drive cho
+   TimeTrack. Tránh tiếp tục từ trang báo lỗi Google đã mở trước khi cập nhật.
+5) Kiểm tra ứng dụng hiện đúng tài khoản và tải được dữ liệu Drive.
+
+Nếu Google còn báo cùng lỗi, kiểm tra bản Production có api/google-login.js mới,
+trong đó include_granted_scopes là false. Khi đó có thể chụp lại toàn bộ thông báo
+lỗi và gửi để đối chiếu cấu hình thực tế. Không cần gửi mật khẩu hoặc Client Secret.
+
+4. BIẾN MÔI TRƯỜNG SỬ DỤNG LẠI
+GOOGLE_CLIENT_ID: giữ OAuth Web Client hiện có.
+GOOGLE_CLIENT_SECRET: giữ giá trị trên Vercel, không đưa vào mã frontend/Git.
+GOOGLE_REDIRECT_URI:
+https://timetrack-one-xi.vercel.app/api/google-callback
+
+Bản vá không yêu cầu đổi OAuth project/client hay xin quyền Drive toàn bộ.
+Đường dẫn callback được giữ nguyên; không thêm dấu / ở cuối.
+Nếu thực sự đổi domain, cấu hình callback trên Vercel và Google phải trùng nhau.
+
+5. CÁC THAY ĐỔI LIÊN QUAN
+- Bỏ gộp quyền Google đã cấp trước đây; không xin YouTube.
+- Giữ luồng cấp và làm mới token để dùng Drive sau khi access token hết hạn.
+- Khi đổi/thoát tài khoản, kết thúc phiên cục bộ; không thu hồi quyền Google của
+  các ứng dụng khác dùng chung dự án.
+- Khi đăng nhập thành công nhưng không có refresh token mới, xóa refresh cookie
+  cũ để không dùng nhầm tài khoản hoặc bộ quyền của lần đăng nhập trước.
+- Nếu Google trả về danh sách quyền thiếu drive.file, hiển thị lỗi quyền Drive.
+- Đặt no-store cho API; service worker không can thiệp API/OAuth và không lưu
+  trang callback hoặc trang chứa kết quả đăng nhập vào cache.
+- Cập nhật cache timetrack-drive-v8-login-fix; giữ dữ liệu localStorage và tên
+  thư mục/file dữ liệu Drive: TimeTrackPWA/timetrack_data.json.
+
+6. KIỂM THỬ
+Trong gói Full, dùng Node.js có fetch tích hợp (như runtime Node trên Vercel):
+node --test tests/*.test.cjs
+Các bài kiểm tra dùng thông tin giả và mô phỏng phản hồi Google, không đọc tài
+khoản thật, không gọi API Google và không thay đổi dữ liệu cá nhân.
+Kết quả cụ thể xem KIEM_TRA_V6.txt trong gói Full.
+
+TÀI LIỆU GOOGLE ĐỐI CHIẾU
+https://developers.google.com/identity/protocols/oauth2/web-server#incrementalAuth
+https://developers.google.com/identity/oauth2/web/reference/js-reference
