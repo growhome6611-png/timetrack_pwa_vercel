@@ -1,5 +1,12 @@
 const crypto = require('crypto');
 
+// OAuth redirects, account status and Drive payloads must never be cached.
+function noStore(res) {
+  res.setHeader('Cache-Control', 'private, no-store, max-age=0');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+}
+
 function parseCookies(req) {
   const raw = req.headers.cookie || '';
   const out = {};
@@ -83,4 +90,4 @@ async function googleFetch(token, url, options = {}) {
   return r;
 }
 
-module.exports = { parseCookies, cookie, clearAuthCookies, config, randomState, refreshAccessToken, googleFetch };
+module.exports = { parseCookies, cookie, clearAuthCookies, config, randomState, refreshAccessToken, googleFetch, noStore };

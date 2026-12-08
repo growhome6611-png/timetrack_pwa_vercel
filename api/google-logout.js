@@ -1,10 +1,11 @@
-const { parseCookies, clearAuthCookies } = require('./_helpers');
+const { clearAuthCookies, noStore } = require('./_helpers');
 module.exports = async function handler(req, res) {
-  const c = parseCookies(req);
-  const token = c.g_refresh || c.g_access;
-  if (token) {
-    try { await fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(token), { method: 'POST' }); } catch (_) {}
+  noStore(res);
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return res.status(405).json({ error: 'Method not allowed' });
   }
+  // Sign out on this device without revoking project-wide Google grants.
   clearAuthCookies(res);
   res.status(200).json({ ok: true });
 };

@@ -1,6 +1,7 @@
-const { parseCookies, cookie, config } = require('./_helpers');
+const { parseCookies, cookie, config, noStore } = require('./_helpers');
 
 module.exports = async function handler(req, res) {
+  noStore(res);
   try {
     const cookies = parseCookies(req);
     const state = String(req.query?.state || '');
@@ -25,6 +26,9 @@ module.exports = async function handler(req, res) {
     });
     const tj = await tr.json();
     if (!tr.ok || !tj.access_token) throw new Error(tj.error_description || tj.error || 'Không đổi được authorization code thành token.');
+    if (typeof tj.scope === 'string' && !tj.scope.split(/\s+/).includes('https://www.googleapis.com/auth/drive.file')) {
+      throw new Error('Bạn chưa cấp quyền lưu dữ liệu TimeTrack vào Google Drive. Hãy đăng nhập lại và cho phép quyền này.');
+    }
 
     const ur = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
       headers: { Authorization: `Bearer ${tj.access_token}` },
@@ -37,11 +41,16 @@ module.exports = async function handler(req, res) {
       cookie('g_email', user.email, { maxAge: 60 * 60 * 24 * 30 }),
       cookie('g_oauth_state', '', { maxAge: 0 }),
     ];
-    if (tj.refresh_token) setCookies.push(cookie('g_refresh', tj.refresh_token, { maxAge: 60 * 60 * 24 * 90 }));
+    // Never pair a newly selected account with a previous account's refresh
+    // token, or restore an old combined-scope grant after access-token expiry.
+    setCookies.push(cookie('g_refresh', tj.refresh_token || '', {
+      maxAge: tj.refresh_token ? 60 * 60 * 24 * 90 : 0,
+    }));
     res.setHeader('Set-Cookie', setCookies);
     res.writeHead(302, { Location: '/?drive_auth=1' });
     res.end();
   } catch (e) {
+    res.setHeader('Set-Cookie', cookie('g_oauth_state', '', { maxAge: 0 }));
     res.writeHead(302, { Location: '/?drive_auth_error=' + encodeURIComponent(e.message) });
     res.end();
   }

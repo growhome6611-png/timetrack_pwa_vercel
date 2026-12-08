@@ -1,4 +1,4 @@
-const { parseCookies, refreshAccessToken, googleFetch } = require('./_helpers');
+const { parseCookies, refreshAccessToken, googleFetch, noStore } = require('./_helpers');
 
 const FOLDER_NAME = 'TimeTrackPWA';
 const FILE_NAME = 'timetrack_data.json';
@@ -46,6 +46,7 @@ async function upload(token, folderId, fileId, payload) {
 }
 
 module.exports = async function handler(req, res) {
+  noStore(res);
   try {
     const cookies = parseCookies(req);
     if (!cookies.g_email) return res.status(401).json({ error: 'Chưa đăng nhập Google.' });
