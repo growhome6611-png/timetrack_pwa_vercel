@@ -1,5 +1,5 @@
-const CACHE_NAME = 'timetrack-drive-v8-login-fix';
-const CORE = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
+const CACHE_NAME = 'timetrack-drive-v9-planner';
+const CORE = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/planner-core.js', '/planner-ui.js', '/planner.css'];
 const STATIC_PATHS = new Set(CORE.slice(2));
 const PUBLIC_CDN_ORIGINS = new Set([
   'https://cdn.tailwindcss.com',

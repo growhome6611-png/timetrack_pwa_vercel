@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quản Lý & Theo Dõi Thời Gian Cá Nhân</title>
     <meta name="theme-color" content="#4338ca">
-    <meta name="app-version" content="timetrack-v6-login-fix-20261208">
+    <meta name="app-version" content="timetrack-v7-planner-20261226">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Quản Lý Thời Gian">
     <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="stylesheet" href="/planner.css">
     <link rel="apple-touch-icon" href="/icon-192.png">
 
     <script src="https://cdn.tailwindcss.com"></script>
@@ -82,6 +83,7 @@
         <!-- Navigation Tabs -->
         <nav class="flex bg-white border-b border-gray-200 overflow-x-auto text-xs font-semibold sticky top-[198px] z-10 shadow-sm">
             <button onclick="switchTab('logs')" id="nav-logs" class="flex-1 py-3 px-2 text-center border-b-2 border-indigo-600 text-indigo-700 whitespace-nowrap"><i class="fa-solid fa-list-check mr-1"></i> Nhật Ký</button>
+            <button onclick="switchTab('planner')" id="nav-planner" class="flex-1 py-3 px-2 text-center border-b-2 border-transparent text-gray-500 whitespace-nowrap"><i class="fa-solid fa-list-check mr-1"></i> Kế hoạch</button>
             <button onclick="switchTab('analytics')" id="nav-analytics" class="flex-1 py-3 px-2 text-center border-b-2 border-transparent text-gray-500 whitespace-nowrap"><i class="fa-solid fa-chart-pie mr-1"></i> Thống Kê</button>
         </nav>
 
@@ -127,6 +129,8 @@
                 <div class="text-[11px] text-gray-400 italic text-center">* Chạm vào mục bất kỳ để chỉnh sửa hoặc xóa</div>
                 <div id="logList" class="space-y-2"></div>
             </section>
+
+            <section id="tab-planner" class="hidden" aria-label="Kế hoạch công việc"></section>
 
             <!-- TAB 2: THỐNG KÊ TỔNG QUAN -->
             <section id="tab-analytics" class="space-y-4 hidden">
@@ -206,7 +210,7 @@
         </main>
 
         <!-- Floating Action Button -->
-        <button onclick="openLogModal()" class="fixed bottom-6 right-6 bg-indigo-600 hover:bg-indigo-700 text-white w-14 h-14 rounded-full shadow-2xl flex items-center justify-center text-xl z-35 transition-transform active:scale-95">
+        <button id="primaryAddButton" aria-label="Ghi nhận hoạt động mới" onclick="openPrimaryAdd()" class="fixed bottom-6 right-6 bg-indigo-600 hover:bg-indigo-700 text-white w-14 h-14 rounded-full shadow-2xl flex items-center justify-center text-xl z-35 transition-transform active:scale-95">
             <i class="fa-solid fa-plus"></i>
         </button>
 
@@ -240,6 +244,8 @@
                 </div>
                 <form id="logForm" onsubmit="saveLog(event)" class="space-y-3 text-xs">
                     <input type="hidden" id="editLogId">
+                    <input type="hidden" id="logPlanId">
+                    <p id="logPlanContext" class="hidden rounded-lg bg-indigo-50 px-3 py-2 text-indigo-700" role="status"></p>
                     <div>
                         <label class="block font-semibold text-gray-600 mb-1">Ghi chú chi tiết</label>
                         <input type="text" id="logNote" placeholder="Ví dụ: Kiểm tra tiến độ khu A06..." class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none">
@@ -307,6 +313,9 @@
         </div>
     </div>
 
+    <script src="/planner-core.js"></script>
+    <script src="/planner-ui.js"></script>
+
     <!-- JavaScript Logic -->
     <script>
         let db = JSON.parse(localStorage.getItem('timetrack_db_v2')) || {
@@ -319,8 +328,44 @@
                 "Di chuyển": ["Đi lại công trường", "Về quê / Di chuyển cá nhân"],
                 "Ngủ": ["Ngủ đêm", "Ngủ trưa"]
             },
-            logs: []
+            logs: [],
+            plans: []
         };
+
+        // Plan records live in the same backup/Drive payload as the activity log.
+        function normalizeTimeTrackDB(value, fallbackPlans = []) {
+            if(!value || typeof value !== 'object' || Array.isArray(value) ||
+                !Array.isArray(value.logs) || !value.categories || typeof value.categories !== 'object' || Array.isArray(value.categories)) {
+                throw new Error('Dữ liệu TimeTrack không hợp lệ.');
+            }
+            return { ...value, plannerVersion: 1,
+                plans: PlannerCore.normalizePlans(Array.isArray(value.plans) ? value.plans : fallbackPlans) };
+        }
+        let currentTabId = 'logs';
+        function openPrimaryAdd() {
+            if(currentTabId === 'planner') TimeTrackPlanner.openTask();
+            else openLogModal();
+        }
+        function showLogPlanContext() {
+            const id = document.getElementById('logPlanId').value;
+            const task = (db.plans || []).find(p => p.id === id);
+            const el = document.getElementById('logPlanContext');
+            el.textContent = task ? 'Ghi thời gian cho: ' + task.title : '';
+            el.classList.toggle('hidden', !task);
+        }
+        function openLogForPlan(task) {
+            TimeTrackPlanner.closeDialog();
+            openLogModal();
+            const categories = document.getElementById('logCategory');
+            if(task.category && db.categories[task.category]) categories.value = task.category;
+            updateSubCategories();
+            if(task.subCategory && (db.categories[categories.value] || []).includes(task.subCategory)) {
+                document.getElementById('logSubCategory').value = task.subCategory;
+            }
+            document.getElementById('logPlanId').value = task.id;
+            document.getElementById('logNote').value = task.title + (task.notes ? ' — ' + task.notes : '');
+            showLogPlanContext();
+        }
 
         let dailyPieChartInstance = null;
         let totalAnalyticsChartInstance = null;
@@ -335,17 +380,24 @@
         }
 
         function switchTab(tabId) {
-            ['logs', 'analytics'].forEach(id => {
+            if(!['logs', 'planner', 'analytics'].includes(tabId)) return;
+            currentTabId = tabId;
+            ['logs', 'planner', 'analytics'].forEach(id => {
                 document.getElementById('tab-' + id).classList.add('hidden');
                 document.getElementById('nav-' + id).className = "flex-1 py-3 px-2 text-center border-b-2 border-transparent text-gray-500 whitespace-nowrap text-xs";
             });
             document.getElementById('tab-' + tabId).classList.remove('hidden');
             document.getElementById('nav-' + tabId).className = "flex-1 py-3 px-2 text-center border-b-2 border-indigo-600 text-indigo-700 font-bold whitespace-nowrap text-xs";
+            document.getElementById('primaryAddButton').setAttribute('aria-label', tabId === 'planner' ? 'Thêm công việc kế hoạch' : 'Ghi nhận hoạt động mới');
+            document.getElementById('primaryAddButton').classList.toggle('hidden', tabId === 'planner');
             if(tabId === 'analytics') renderAnalyticsCharts();
+            if(tabId === 'planner') TimeTrackPlanner.render();
         }
 
         function initApp() {
-            const todayStr = new Date().toISOString().slice(0, 10);
+            db = normalizeTimeTrackDB(db);
+            TimeTrackPlanner.init({ getDB: () => db, save: () => saveData(), recordTime: openLogForPlan });
+            const todayStr = PlannerCore.localDateKey();
             document.getElementById('filterDate').value = todayStr;
             document.getElementById('analyticsDateInput').value = todayStr;
             document.getElementById('weeklyLookupInput').value = getISOWeekValue(new Date());
@@ -359,9 +411,20 @@
 
             renderCategoryDropdown();
             updateAllUI();
+
+            // Keep navigation below the actual header height on small screens
+            // and when account details or system font size change.
+            const appHeader = document.querySelector('body > div > header');
+            const appNav = document.querySelector('body > div > nav');
+            const positionNavigation = () => { appNav.style.top = appHeader.getBoundingClientRect().height + 'px'; };
+            positionNavigation();
+            if(typeof ResizeObserver === 'function') new ResizeObserver(positionNavigation).observe(appHeader);
+            window.addEventListener('resize', positionNavigation);
         }
 
         function updateAllUI() {
+            db = normalizeTimeTrackDB(db);
+            TimeTrackPlanner.render();
             renderLogs();
             updateSummaryCards();
             if(!document.getElementById('tab-analytics').classList.contains('hidden')) {
@@ -469,9 +532,9 @@
         function renderCategoryDropdown() {
             const catSel = document.getElementById('logCategory');
             let cur = catSel.value;
-            catSel.innerHTML = '';
+            catSel.replaceChildren();
             Object.keys(db.categories).forEach(cat => {
-                catSel.innerHTML += `<option value="${cat}">${cat}</option>`;
+                catSel.add(new Option(cat, cat));
             });
             if(cur && db.categories[cur]) catSel.value = cur;
             updateSubCategories();
@@ -481,13 +544,13 @@
             const cat = document.getElementById('logCategory').value;
             const subSel = document.getElementById('logSubCategory');
             let curSub = subSel.value;
-            subSel.innerHTML = '';
+            subSel.replaceChildren();
             if(db.categories[cat]) {
                 db.categories[cat].forEach(sub => {
-                    subSel.innerHTML += `<option value="${sub}">${sub}</option>`;
+                    subSel.add(new Option(sub, sub));
                 });
             }
-            if(curSub) subSel.value = curSub;
+            if(curSub && (db.categories[cat] || []).includes(curSub)) subSel.value = curSub;
         }
 
         // ===== Bộ chọn giờ dạng đồng hồ tròn =====
@@ -543,7 +606,7 @@
             const hidden = document.getElementById('log' + prefix + 'Time');
             const current = splitDateTimeValue(hidden.value);
             const dateInput = document.getElementById('log' + prefix + 'Date');
-            const date = dateInput.value || (current && current.date) || new Date().toISOString().slice(0,10);
+            const date = dateInput.value || (current && current.date) || PlannerCore.localDateKey();
             setDateTimeValue(clockPickerState.target, `${date}T${pad2(clockPickerState.hour)}:${pad2(clockPickerState.minute)}`);
             closeClockPicker();
             if(clockPickerState.target === 'start') calculateEndTime();
@@ -629,6 +692,7 @@
         }
 
         function openLogModal(editId = null) {
+            document.getElementById('logPlanId').value = '';
             document.getElementById('logModal').classList.remove('hidden');
             renderCategoryDropdown();
             if(editId) {
@@ -636,6 +700,7 @@
                 if(log) {
                     document.getElementById('modalTitle').innerHTML = `<i class="fa-solid fa-pen-to-square mr-1"></i> Sửa Hoạt Động`;
                     document.getElementById('editLogId').value = log.id;
+                    document.getElementById('logPlanId').value = log.planId || '';
                     document.getElementById('logCategory').value = log.category;
                     updateSubCategories();
                     document.getElementById('logSubCategory').value = log.subCategory;
@@ -655,6 +720,7 @@
                 setDateTimeValue('end', isoTime);
                 renderCategoryDropdown();
             }
+            showLogPlanContext();
         }
         function closeLogModal() { document.getElementById('logModal').classList.add('hidden'); }
 
@@ -665,6 +731,7 @@
             const subCategory = document.getElementById('logSubCategory').value;
             const startTime = document.getElementById('logStartTime').value;
             const note = document.getElementById('logNote').value;
+            const planId = document.getElementById('logPlanId').value;
             const durationStr = document.getElementById('logDurationInput').value.trim();
             const autoEnd = durationStr === '';
 
@@ -699,12 +766,18 @@
                     log.endTime = endTime;
                     log.note = note;
                     log.autoEnd = autoEnd;
+                    if(planId) log.planId = planId;
                 }
             } else {
                 db.logs.push({
                     id: Date.now(),
-                    category, subCategory, startTime, endTime, note, autoEnd
+                    category, subCategory, startTime, endTime, note, autoEnd, ...(planId ? { planId } : {})
                 });
+            }
+
+            const plannedTask = (db.plans || []).find(t => t.id === planId && !t.deletedAt);
+            if(plannedTask && plannedTask.status === 'todo') {
+                db.plans = db.plans.map(t => t.id === planId ? PlannerCore.updateTask(t, { status: 'doing' }) : t);
             }
 
             // Sau mỗi lần thêm/sửa, tính lại toàn bộ bản ghi tự động theo thứ tự thời gian.
@@ -727,6 +800,10 @@
         function getFilteredLogs() {
             const filterDate = document.getElementById('filterDate').value;
             return db.logs.filter(l => l.startTime.slice(0, 10) === filterDate);
+        }
+
+        function escapeTimeText(value) {
+            return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         }
 
         function formatMinutes(mins) {
@@ -756,10 +833,10 @@
                     <div onclick="openLogModal(${l.id})" class="bg-white p-3 rounded-lg border border-gray-200 shadow-sm flex justify-between items-center text-xs active:bg-gray-50 cursor-pointer">
                         <div class="space-y-0.5">
                             <div class="flex items-center gap-1.5">
-                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-700">${l.category}</span>
-                                <span class="text-gray-600 font-semibold">• ${l.subCategory}</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-700">${escapeTimeText(l.category)}</span>
+                                <span class="text-gray-600 font-semibold">• ${escapeTimeText(l.subCategory)}</span>
                             </div>
-                            <p class="text-gray-500">${l.note || 'Không có ghi chú'}</p>
+                            <p class="text-gray-500">${escapeTimeText(l.note || 'Không có ghi chú')}</p>
                             <span class="text-[10px] text-gray-400"><i class="fa-regular fa-clock mr-1"></i>${startStr} - ${endStr}</span>
                         </div>
                         <div class="text-right flex items-center gap-3">
@@ -775,7 +852,7 @@
         }
 
         function updateSummaryCards() {
-            const todayStr = new Date().toISOString().slice(0, 10);
+            const todayStr = PlannerCore.localDateKey();
             let todayLogs = db.logs.filter(l => l.startTime.slice(0, 10) === todayStr);
             let totalMins = 0;
             let workMins = 0;
@@ -1076,8 +1153,8 @@
                         html += `<div class="flex gap-2 px-3 py-2 border-t text-[10px]">
                             <span class="text-indigo-500 text-sm leading-none mt-0.5">☑</span>
                             <div class="min-w-0 flex-1">
-                                <div class="font-semibold text-gray-700">${l.category} · ${l.subCategory}</div>
-                                <div class="text-gray-400 truncate">${l.note || 'Không có ghi chú'}</div>
+                                <div class="font-semibold text-gray-700">${escapeTimeText(l.category)} · ${escapeTimeText(l.subCategory)}</div>
+                                <div class="text-gray-400 truncate">${escapeTimeText(l.note || 'Không có ghi chú')}</div>
                                 <div class="text-gray-400 mt-0.5">${st}–${en}</div>
                             </div>
                             <span class="font-bold text-indigo-700 whitespace-nowrap">${formatCompactDuration(mins)}</span>
@@ -1112,7 +1189,7 @@
             let filtered = db.logs.filter(l => {
                 const lDate = new Date(l.startTime);
                 if(filterVal === 'TODAY') {
-                    return l.startTime.slice(0, 10) === now.toISOString().slice(0, 10);
+                    return l.startTime.slice(0, 10) === PlannerCore.localDateKey(now);
                 } else if(filterVal === 'WEEK') {
                     const bounds = getWeekBounds(getISOWeekValue(now));
                     return lDate >= bounds.start && lDate < bounds.end;
@@ -1156,7 +1233,8 @@
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
-                    db = JSON.parse(e.target.result);
+                    const imported = normalizeTimeTrackDB(JSON.parse(e.target.result), db.plans);
+                    db = imported;
                     saveData();
                     alert("Khôi phục dữ liệu thời gian thành công!");
                 } catch(err) {
@@ -1231,6 +1309,7 @@
     function closeDrivePanel() { document.getElementById('drivePanel').classList.add('hidden'); }
 
     function saveData() {
+        db = normalizeTimeTrackDB(db);
         const now = new Date().toISOString();
         localStorage.setItem('timetrack_db_v2', JSON.stringify(db));
         if(activeDriveEmail) {
@@ -1263,7 +1342,7 @@
             if(serverDriveConnected && activeDriveEmail) {
                 const saved = localStorage.getItem(driveDataKey());
                 if(saved) {
-                    try { db = JSON.parse(saved); } catch(_) {}
+                    try { db = normalizeTimeTrackDB(JSON.parse(saved)); } catch(_) {}
                 } else if(!localStorage.getItem('timetrack_drive_first_migration_done')) {
                     // First connected Gmail receives the current local data as its starting copy.
                     localStorage.setItem(driveDataKey(), JSON.stringify(db));
@@ -1271,7 +1350,7 @@
                     localStorage.setItem('timetrack_drive_first_migration_done', '1');
                 } else {
                     // A different Gmail starts clean unless Drive already contains data.
-                    db = { categories: JSON.parse(JSON.stringify(DEFAULT_TIMETRACK_CATEGORIES)), logs: [] };
+                    db = { categories: JSON.parse(JSON.stringify(DEFAULT_TIMETRACK_CATEGORIES)), logs: [], plans: [] };
                     localStorage.setItem(driveDataKey(), JSON.stringify(db));
                     localStorage.setItem(driveUpdatedKey(), '1970-01-01T00:00:00.000Z');
                 }
@@ -1294,71 +1373,73 @@
         return await apiJson('/api/drive-data', { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
     }
 
-    async function pushCloudData(interactive=true) {
-        if(!serverDriveConnected) { if(interactive) connectGoogleDrive(false); return; }
-        if(!navigator.onLine) { setDriveState('Ngoại tuyến', false); return; }
-        try {
-            setDriveState('Đang đẩy…', false);
-            const updatedAt = localStorage.getItem(driveUpdatedKey()) || new Date().toISOString();
-            await uploadRemoteDrivePayload({ app:'timetrack', version:1, email:activeDriveEmail, updatedAt, data:db });
-            localStorage.setItem('timetrack_last_sync', new Date().toISOString());
-            setDriveState('Đã đồng bộ');
-        } catch(e) {
-            setDriveState('Lỗi Drive', false);
-            if(interactive) alert('Không đồng bộ được Google Drive: ' + e.message);
+    // Serialize this device's Drive writes. Plans merge per record, so a legacy
+    // backup or another device's newer log payload cannot erase local plans.
+    let driveRequestQueue = Promise.resolve();
+    function queueDriveSync(mode, interactive=true) {
+        const account = activeDriveEmail;
+        if(!serverDriveConnected || !account) {
+            if(interactive) connectGoogleDrive(false);
+            return Promise.resolve(false);
         }
-    }
-
-    async function pullCloudData(interactive=true) {
-        if(!serverDriveConnected) { if(interactive) connectGoogleDrive(false); return; }
-        try {
-            setDriveState('Đang tải…', false);
-            const p = await getRemoteDrivePayload();
-            if(p?.data) {
-                db = p.data;
-                localStorage.setItem(driveDataKey(), JSON.stringify(db));
+        if(!navigator.onLine) { setDriveState('Ngoại tuyến', false); return Promise.resolve(false); }
+        const operation = driveRequestQueue.catch(() => {}).then(async () => {
+            if(!serverDriveConnected || activeDriveEmail !== account) return false;
+            try {
+                setDriveState('Đang đồng bộ…', false);
+                const remote = await getRemoteDrivePayload();
+                if(!serverDriveConnected || activeDriveEmail !== account) return false;
+                if(remote?.email && remote.email.toLowerCase() !== account.toLowerCase()) {
+                    throw new Error('Dữ liệu Drive thuộc tài khoản khác. Hãy kiểm tra lại tài khoản đã chọn.');
+                }
+                const local = normalizeTimeTrackDB(db);
+                const remoteData = remote?.data ? normalizeTimeTrackDB(remote.data) : null;
+                const localStamp = localStorage.getItem(driveUpdatedKey(account)) || '1970-01-01T00:00:00.000Z';
+                const localTs = Date.parse(localStamp) || 0;
+                const remoteTs = Date.parse(remote?.updatedAt || '') || 0;
+                const useRemote = !!remoteData && (mode === 'pull' || (mode === 'auto' && remoteTs > localTs));
+                const plans = PlannerCore.mergePlans(local.plans, remoteData?.plans || []);
+                const planWriteNeeded = JSON.stringify(plans) !== JSON.stringify(remoteData?.plans || []);
+                db = { ...(useRemote ? remoteData : local), plannerVersion: 1, plans };
+                let stamp = useRemote ? remote.updatedAt : localStamp;
+                const mustUpload = mode === 'push' || planWriteNeeded ||
+                    (!remoteData && (mode !== 'pull' || interactive)) ||
+                    (mode === 'auto' && localTs > remoteTs);
+                if(mustUpload) stamp = new Date().toISOString();
+                localStorage.setItem(driveDataKey(account), JSON.stringify(db));
                 localStorage.setItem('timetrack_db_v2', JSON.stringify(db));
-                localStorage.setItem(driveUpdatedKey(), p.updatedAt || new Date().toISOString());
+                localStorage.setItem(driveUpdatedKey(account), stamp || new Date().toISOString());
                 updateAllUI();
-                setDriveState('Đã đồng bộ');
-            } else {
-                setDriveState('Drive chưa có dữ liệu', false);
-                if(interactive) await pushCloudData(true);
+                if(mustUpload) {
+                    const snapshot = JSON.parse(JSON.stringify(db));
+                    await uploadRemoteDrivePayload({ app:'timetrack', version:2, email:account, updatedAt:stamp, data:snapshot });
+                    if(!serverDriveConnected || activeDriveEmail !== account) return false;
+                }
+                localStorage.setItem('timetrack_last_sync', new Date().toISOString());
+                const stillCurrent = localStorage.getItem(driveUpdatedKey(account)) === stamp;
+                setDriveState(stillCurrent ? 'Đã đồng bộ' : 'Chờ đồng bộ…', stillCurrent);
+                if(interactive && mode === 'auto') closeDrivePanel();
+                return true;
+            } catch(e) {
+                if(serverDriveConnected && activeDriveEmail === account) {
+                    setDriveState('Lỗi Drive', false);
+                    if(interactive) alert('Không đồng bộ được Google Drive: ' + e.message);
+                }
+                return false;
             }
-        } catch(e) {
-            setDriveState('Lỗi Drive', false);
-            if(interactive) alert('Không tải được Google Drive: ' + e.message);
-        }
+        });
+        driveRequestQueue = operation;
+        return operation;
     }
-
-    async function syncNow(interactive=true) {
-        if(!serverDriveConnected) { if(interactive) connectGoogleDrive(false); return; }
-        try {
-            setDriveState('Đang đồng bộ…', false);
-            const remote = await getRemoteDrivePayload();
-            const localTs = Date.parse(localStorage.getItem(driveUpdatedKey()) || '1970-01-01') || 0;
-            const remoteTs = Date.parse(remote?.updatedAt || '1970-01-01') || 0;
-            if(remote?.data && remoteTs > localTs) {
-                db = remote.data;
-                localStorage.setItem(driveDataKey(), JSON.stringify(db));
-                localStorage.setItem('timetrack_db_v2', JSON.stringify(db));
-                localStorage.setItem(driveUpdatedKey(), remote.updatedAt);
-                updateAllUI();
-            } else {
-                await pushCloudData(false);
-            }
-            setDriveState('Đã đồng bộ');
-            closeDrivePanel();
-        } catch(e) {
-            setDriveState('Lỗi Drive', false);
-            if(interactive) alert('Không đồng bộ được Google Drive: ' + e.message);
-        }
-    }
+    function pushCloudData(interactive=true) { return queueDriveSync('push', interactive); }
+    function pullCloudData(interactive=true) { return queueDriveSync('pull', interactive); }
+    function syncNow(interactive=true) { return queueDriveSync('auto', interactive); }
 
     function connectGoogleDrive(forceChooser=false) {
         window.location.assign(forceChooser ? '/api/google-login?switch=1' : '/api/google-login');
     }
     async function switchGoogleAccount() {
+        clearTimeout(driveSyncTimer);
         if(activeDriveEmail) {
             localStorage.setItem(driveDataKey(), JSON.stringify(db));
             localStorage.setItem(driveUpdatedKey(), localStorage.getItem(driveUpdatedKey()) || new Date().toISOString());
@@ -1366,9 +1447,10 @@
         window.location.assign('/api/google-login?switch=1');
     }
     async function signOutGoogleDrive() {
+        clearTimeout(driveSyncTimer);
         if(activeDriveEmail) localStorage.setItem(driveDataKey(), JSON.stringify(db));
-        try { await fetch('/api/google-logout', { method:'POST', credentials:'include' }); } catch(_) {}
         serverDriveConnected = false; activeDriveEmail = '';
+        try { await fetch('/api/google-logout', { method:'POST', credentials:'include' }); } catch(_) {}
         refreshDriveUI(); closeDrivePanel();
     }
 
