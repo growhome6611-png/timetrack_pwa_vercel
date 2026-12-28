@@ -175,7 +175,7 @@
     refs.overview = element('div', { class: 'tt-plan-overview' });
     refs.periodBox.append(refs.overview);
 
-    refs.summary = element('section', { class: 'tt-plan-summary', 'aria-label': 'Tổng hợp công việc đang xem' });
+    refs.summary = element('details', { class: 'tt-plan-summary', 'aria-label': 'Tổng hợp công việc đang xem' });
     refs.quickInput = element('input', { type: 'text', class: 'tt-plan-input', placeholder: 'Thêm công việc cần làm…', maxlength: '240', 'aria-label': 'Tên công việc thêm nhanh', required: '' });
     const quickForm = element('form', { class: 'tt-plan-quick-form', on: { submit: event => { event.preventDefault(); quickAdd(); } } }, refs.quickInput);
     const quickSubmit = button('', null, 'tt-plan-icon-button tt-plan-primary', 'plus');
@@ -200,11 +200,19 @@
     refs.status = select([['all', 'Mọi trạng thái'], ['open', 'Chưa hoàn thành'], ['doing', 'Đang làm'], ['done', 'Đã hoàn thành'], ['overdue', 'Quá hạn']], 'Lọc trạng thái công việc', event => { state.status = event.target.value; renderLists(); });
     refs.category = select([['', 'Mọi danh mục']], 'Lọc danh mục công việc', event => { state.category = event.target.value; renderLists(); });
     refs.sort = select([['priority', 'Ưu tiên cao trước'], ['date', 'Theo ngày thực hiện'], ['due', 'Theo hạn hoàn thành'], ['name', 'Theo tên A → Z'], ['created', 'Mới tạo trước']], 'Sắp xếp công việc', event => { state.sort = event.target.value; renderLists(); });
-    const filters = element('section', { class: 'tt-plan-filters' }, views, searchBox,
-      element('div', { class: 'tt-plan-filter-row' }, refs.status, refs.category), refs.sort);
+    refs.filterCount = element('span', { class: 'tt-plan-filter-count', hidden: true });
+    refs.clearFilters = button('Bỏ bộ lọc', () => {
+      state.status = 'all'; state.category = ''; state.search = ''; state.sort = 'priority';
+      refs.search.value = ''; refs.status.value = 'all'; refs.category.value = ''; refs.sort.value = 'priority';
+      renderLists();
+    }, 'tt-plan-text-button');
+    refs.filterDetails = element('details', { class: 'tt-plan-filter-details' },
+      element('summary', {}, element('span', {}, 'Lọc & sắp xếp'), refs.filterCount),
+      element('div', { class: 'tt-plan-filter-row' }, refs.status, refs.category), refs.sort, refs.clearFilters);
+    const filters = element('section', { class: 'tt-plan-filters' }, views, searchBox, refs.filterDetails);
     refs.feedback = element('div', { class: 'tt-plan-feedback', role: 'status', 'aria-live': 'polite', hidden: true });
     refs.list = element('div', { class: 'tt-plan-list' });
-    shell.append(heading, refs.periodBox, refs.summary, quick, filters, refs.feedback, refs.list);
+    shell.append(heading, refs.periodBox, quick, refs.summary, filters, refs.feedback, refs.list);
     host.replaceChildren(shell);
     createDialog();
   }
@@ -294,15 +302,22 @@
     const tasks = getVisible();
     const sum = core.summarize(tasks, bridge.getDB().logs || []);
     refs.summary.replaceChildren();
+    const summaryToggle = element('summary', { class: 'tt-plan-summary-toggle' },
+      element('span', {}, sum.done + '/' + sum.total + ' việc hoàn thành'),
+      element('strong', {}, sum.actualMinutes ? metricMinutes(sum.actualMinutes) + ' đã ghi' : 'Tổng quan'));
     const progressHeading = element('div', { class: 'tt-plan-progress-heading' }, element('strong', {}, sum.done + '/' + sum.total + ' việc hoàn thành'), element('span', {}, sum.completionPercent + '%'));
     const progress = element('div', { class: 'tt-plan-progress', role: 'progressbar', 'aria-label': 'Tỷ lệ hoàn thành công việc đang xem', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(sum.completionPercent) }, element('i'));
     progress.firstElementChild.style.width = sum.completionPercent + '%';
-    refs.summary.append(progressHeading, progress,
+    refs.summary.append(summaryToggle, progressHeading, progress,
       element('div', { class: 'tt-plan-metrics' },
         element('div', {}, element('span', {}, 'Dự kiến'), element('strong', {}, metricMinutes(sum.plannedMinutes))),
         element('div', {}, element('span', {}, 'Đã ghi nhận'), element('strong', {}, metricMinutes(sum.actualMinutes))),
         element('div', {}, element('span', {}, 'Quá hạn'), element('strong', { class: sum.overdue ? 'tt-plan-danger-text' : '' }, sum.overdue))),
       element('p', { class: 'tt-plan-summary-caption' }, 'Tổng hợp các công việc đang xem' + (state.view === 'scheduled' ? ', gồm việc quá hạn được hiển thị.' : '.')));
+    const activeFilters = Number(state.status !== 'all') + Number(!!state.category) + Number(!!state.search) + Number(state.sort !== 'priority');
+    refs.filterCount.textContent = activeFilters ? activeFilters + ' lựa chọn' : '';
+    refs.filterCount.hidden = !activeFilters;
+    refs.clearFilters.hidden = !activeFilters;
     refs.list.replaceChildren();
     if (!tasks.length) {
       const empty = element('div', { class: 'tt-plan-empty' }, icon('list'), element('h3', {}, state.search || state.category || state.status !== 'all' ? 'Chưa tìm thấy công việc' : 'Dành chỗ cho điều quan trọng'),

@@ -1,0 +1,1249 @@
+/* TimeTrack V8: appearance tokens, compact app chrome and mobile refinements. */
+:root,
+html[data-theme="light"] {
+  color-scheme: light;
+  --tt-bg: #f3f4f7;
+  --tt-surface: #ffffff;
+  --tt-surface-raised: #f5f6f9;
+  --tt-surface-hover: #eef0f6;
+  --tt-text: #252936;
+  --tt-muted: #656d7e;
+  --tt-subtle: #747d8e;
+  --tt-border: #e1e4ec;
+  --tt-accent: #4f46cf;
+  --tt-accent-strong: #4338b8;
+  --tt-accent-solid: #5146d6;
+  --tt-accent-soft: #eeedfc;
+  --tt-accent-border: #d8d5fa;
+  --tt-focus: #7770e5;
+  --tt-danger: #b63d38;
+  --tt-danger-soft: #fff0ee;
+  --tt-danger-border: #f2d1ce;
+  --tt-warning: #87621c;
+  --tt-warning-soft: #fcf4df;
+  --tt-success: #246f58;
+  --tt-success-soft: #eaf6f0;
+  --tt-success-border: #c8e4d7;
+  --tt-overlay: rgb(19 22 32 / 48%);
+  --tt-shadow: 0 14px 48px rgb(25 29 47 / 14%);
+  --tt-header-height: 60px;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --tt-bg: #14151b;
+  --tt-surface: #1b1d25;
+  --tt-surface-raised: #252731;
+  --tt-surface-hover: #2d303c;
+  --tt-text: #e8eaf1;
+  --tt-muted: #adb2c2;
+  --tt-subtle: #969eaf;
+  --tt-border: #373b49;
+  --tt-accent: #b2b6ff;
+  --tt-accent-strong: #c5c8ff;
+  --tt-accent-solid: #6257dc;
+  --tt-accent-soft: #302e4c;
+  --tt-accent-border: #4d4975;
+  --tt-focus: #b2adff;
+  --tt-danger: #f1a3a1;
+  --tt-danger-soft: #3c282e;
+  --tt-danger-border: #654149;
+  --tt-warning: #e6c17b;
+  --tt-warning-soft: #393224;
+  --tt-success: #8fd2b5;
+  --tt-success-soft: #20382f;
+  --tt-success-border: #375849;
+  --tt-overlay: rgb(4 5 10 / 72%);
+  --tt-shadow: 0 18px 56px rgb(0 0 0 / 38%);
+}
+
+html {
+  background: var(--tt-bg);
+  scrollbar-color: var(--tt-border) var(--tt-bg);
+  scroll-padding-top: calc(var(--tt-header-height) + 56px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body.bg-gray-100 {
+  margin: 0;
+  background: var(--tt-bg);
+  color: var(--tt-text);
+}
+
+body :is(button, input, select, textarea) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body :is(button, a, summary, input, select, textarea):focus-visible {
+  outline: 3px solid var(--tt-focus);
+  outline-offset: 3px;
+}
+
+body :is(input, select, textarea) {
+  accent-color: var(--tt-accent-solid);
+}
+
+#appShell.tt-app-shell {
+  width: 100%;
+  max-width: 640px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--tt-surface);
+  color: var(--tt-text);
+  box-shadow: 0 0 0 1px var(--tt-border);
+}
+
+#appShell > main {
+  min-width: 0;
+  padding: 12px;
+  overflow: visible;
+}
+
+#appHeader.tt-app-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding: max(8px, env(safe-area-inset-top)) 12px 8px;
+  border-bottom: 1px solid var(--tt-border);
+  background: var(--tt-surface);
+  color: var(--tt-text);
+  box-shadow: none;
+}
+
+.tt-app-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.tt-app-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  color: var(--tt-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -.025em;
+}
+
+.tt-app-title > :is(i, svg) {
+  flex: 0 0 auto;
+  color: var(--tt-accent);
+  font-size: 19px;
+}
+
+.tt-toolbar-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+}
+
+.tt-toolbar-action {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--tt-surface-raised);
+  color: var(--tt-muted);
+  font-size: 17px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.tt-toolbar-action[aria-expanded="true"],
+.tt-toolbar-action[aria-pressed="true"] {
+  border-color: var(--tt-accent-border);
+  background: var(--tt-accent-soft);
+  color: var(--tt-accent);
+}
+
+.tt-toolbar-action > svg {
+  width: 20px;
+  height: 20px;
+}
+
+.tt-sync-dot {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--tt-surface-raised);
+  border-radius: 50%;
+  background: var(--tt-muted);
+}
+
+.tt-sync-dot[data-state="ready"] { background: var(--tt-success); }
+.tt-sync-dot[data-state="pending"] { background: var(--tt-warning); }
+
+html[data-compact-header="true"] #headerDetails {
+  display: none;
+}
+
+#headerDetails {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+}
+
+#headerDetails > div {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--tt-border);
+  border-radius: 12px;
+  background: var(--tt-surface-raised);
+  color: var(--tt-text);
+  backdrop-filter: none;
+}
+
+#headerDetails :is(.text-indigo-200, .text-indigo-300) {
+  color: var(--tt-muted);
+}
+
+#headerDetails [class*="border-indigo-"] {
+  border-color: var(--tt-border);
+}
+
+#headerDetails button {
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+#driveAccountEmail,
+#settingsDriveEmail,
+#drivePanelEmail {
+  overflow-wrap: anywhere;
+}
+
+#driveAccountBadge {
+  flex: 0 0 auto;
+  color: #fff;
+}
+
+#totalTimeToday {
+  margin-top: 2px;
+  font-size: 24px;
+  line-height: 1.4;
+}
+
+#appNav.tt-app-nav {
+  position: sticky;
+  top: var(--tt-header-height);
+  z-index: 20;
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  overflow: visible;
+  border-bottom: 1px solid var(--tt-border);
+  background: var(--tt-surface);
+  box-shadow: none;
+}
+
+#appNav > button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 6px;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--tt-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+#appNav > button[aria-current="page"],
+#appNav > button.border-indigo-600 {
+  border-bottom-color: var(--tt-accent);
+  background: var(--tt-accent-soft);
+  color: var(--tt-accent);
+  font-weight: 700;
+}
+
+#primaryAddButton {
+  right: max(18px, calc((100vw - 640px) / 2 + 18px));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 25;
+  background: var(--tt-accent-solid);
+  color: #fff;
+  box-shadow: 0 5px 18px rgb(38 31 106 / 25%);
+}
+
+/* Settings: only the body scrolls, so its close/done controls stay reachable. */
+.tt-settings-dialog,
+.tt-settings-dialog * {
+  box-sizing: border-box;
+}
+
+.tt-settings-dialog:not([open]),
+.tt-settings-dialog [hidden],
+.tt-settings-dialog .hidden {
+  display: none !important;
+}
+
+.tt-settings-dialog[open] {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  width: calc(100% - 24px);
+  max-width: 460px;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--tt-border);
+  border-radius: 20px;
+  background: var(--tt-surface);
+  color: var(--tt-text);
+  box-shadow: var(--tt-shadow);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  overscroll-behavior: contain;
+}
+
+.tt-settings-dialog::backdrop,
+.tt-plan-dialog::backdrop {
+  background: var(--tt-overlay);
+  backdrop-filter: blur(3px);
+}
+
+.tt-settings-head {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 68px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--tt-border);
+}
+
+.tt-settings-head h2 {
+  margin: 0;
+  color: var(--tt-text);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+
+.tt-settings-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 20px 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tt-border) transparent;
+}
+
+.tt-settings-section + .tt-settings-section {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--tt-border);
+}
+
+.tt-settings-section h3 {
+  margin: 0 0 10px;
+  color: var(--tt-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tt-theme-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.tt-theme-options > button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 68px;
+  padding: 10px 5px;
+  border: 1px solid var(--tt-border);
+  border-radius: 11px;
+  background: var(--tt-surface);
+  color: var(--tt-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tt-theme-options > button :is(i, svg) {
+  width: 20px;
+  height: 20px;
+  font-size: 18px;
+}
+
+.tt-theme-options > button[aria-pressed="true"] {
+  border-color: var(--tt-accent);
+  background: var(--tt-accent-soft);
+  color: var(--tt-accent);
+  box-shadow: inset 0 0 0 1px var(--tt-accent);
+}
+
+.tt-setting-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.tt-setting-row input[type="checkbox"] {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  margin: 2px 0 0;
+  accent-color: var(--tt-accent-solid);
+  cursor: pointer;
+}
+
+.tt-setting-row :is(label, strong) {
+  color: var(--tt-text);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.tt-setting-row strong {
+  display: block;
+}
+
+.tt-setting-help {
+  display: block;
+  margin: 7px 0 0;
+  color: var(--tt-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.tt-settings-account {
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid var(--tt-border);
+  border-radius: 11px;
+  background: var(--tt-surface-raised);
+  color: var(--tt-text);
+  overflow-wrap: anywhere;
+}
+
+.tt-settings-account :is(p, strong) {
+  margin: 0;
+}
+
+#settingsDriveEmail {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#settingsDriveState {
+  display: block;
+  margin-top: 4px;
+  color: var(--tt-muted);
+  font-size: 12px;
+}
+
+.tt-settings-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tt-settings-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--tt-border);
+  border-radius: 10px;
+  background: var(--tt-surface);
+  color: var(--tt-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.tt-settings-button.tt-primary {
+  border-color: var(--tt-accent-solid);
+  background: var(--tt-accent-solid);
+  color: #fff;
+}
+
+.tt-settings-button.tt-danger {
+  border-color: var(--tt-danger-border);
+  background: var(--tt-danger-soft);
+  color: var(--tt-danger);
+}
+
+.tt-settings-button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.tt-settings-footer {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--tt-border);
+  background: var(--tt-surface);
+}
+
+.tt-settings-footer .tt-settings-button {
+  min-width: 104px;
+  font-size: 14px;
+}
+
+/* Planner styles share the same theme as the journal, charts and settings. */
+.tt-plan-shell,
+.tt-plan-dialog {
+  --tt-plan-ink: var(--tt-text);
+  --tt-plan-muted: var(--tt-muted);
+  --tt-plan-line: var(--tt-border);
+  --tt-plan-soft: var(--tt-surface-raised);
+  --tt-plan-indigo: var(--tt-accent);
+  --tt-plan-indigo-dark: var(--tt-accent-strong);
+  --tt-plan-indigo-soft: var(--tt-accent-soft);
+  --tt-plan-radius: 12px;
+}
+
+.tt-plan-shell {
+  gap: 10px;
+  padding: 0 0 24px;
+}
+
+.tt-plan-shell .tt-plan-eyebrow {
+  display: none;
+}
+
+.tt-plan-heading {
+  min-height: 44px;
+}
+
+.tt-plan-heading h2 {
+  font-size: 20px;
+  letter-spacing: -.025em;
+}
+
+.tt-plan-panel,
+.tt-plan-card,
+.tt-plan-empty,
+.tt-plan-button,
+.tt-plan-icon-button,
+.tt-plan-pill,
+.tt-plan-date-input,
+.tt-plan-input,
+.tt-plan-select,
+.tt-plan-dialog[open],
+.tt-plan-dialog-head,
+.tt-plan-dialog-footer {
+  border-color: var(--tt-border);
+  background: var(--tt-surface);
+  color: var(--tt-text);
+  box-shadow: none;
+}
+
+.tt-plan-panel {
+  padding: 10px;
+}
+
+.tt-plan-button,
+.tt-plan-icon-button,
+.tt-plan-text-button,
+.tt-plan-record-button,
+.tt-plan-pill {
+  min-height: 44px;
+}
+
+.tt-plan-primary {
+  border-color: var(--tt-accent-solid);
+  background: var(--tt-accent-solid);
+  color: #fff;
+  box-shadow: none;
+}
+
+.tt-plan-icon-button {
+  color: var(--tt-muted);
+}
+
+.tt-plan-primary.tt-plan-icon-button {
+  color: #fff;
+}
+
+.tt-plan-text-button {
+  color: var(--tt-accent);
+}
+
+.tt-plan-periods {
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+}
+
+.tt-plan-periods .tt-plan-button {
+  min-height: 44px;
+  padding: 8px 3px;
+}
+
+.tt-plan-periods .is-active {
+  border-color: var(--tt-border);
+  background: var(--tt-surface);
+  color: var(--tt-accent);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 6%);
+}
+
+.tt-plan-range-caption {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 8px;
+  padding: 9px 1px 7px;
+}
+
+.tt-plan-range-title {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.tt-plan-range-caption .tt-plan-muted {
+  font-size: 11px;
+}
+
+.tt-plan-range-controls {
+  grid-template-columns: 44px minmax(0, 1fr) 44px auto;
+  gap: 4px;
+}
+
+.tt-plan-range-controls .tt-plan-icon-button {
+  width: 44px;
+  min-height: 44px;
+}
+
+.tt-plan-range-controls .tt-plan-today {
+  grid-column: auto;
+  min-height: 44px;
+  padding: 8px 7px;
+  border-color: transparent;
+  background: var(--tt-surface-raised);
+  color: var(--tt-accent);
+  font-size: 11px;
+}
+
+.tt-plan-date-input {
+  padding-right: 3px;
+  padding-left: 3px;
+  font-size: 14px;
+}
+
+.tt-plan-input::placeholder {
+  color: var(--tt-subtle);
+}
+
+.tt-plan-input:focus,
+.tt-plan-select:focus,
+.tt-plan-date-input:focus {
+  border-color: var(--tt-focus);
+  box-shadow: 0 0 0 3px var(--tt-accent-soft);
+}
+
+.tt-plan-shell :focus-visible,
+.tt-plan-dialog :focus-visible {
+  outline-color: var(--tt-focus);
+}
+
+.tt-plan-quick {
+  padding: 6px 10px 2px;
+}
+
+.tt-plan-quick-form .tt-plan-input {
+  background: transparent;
+}
+
+.tt-plan-quick-foot {
+  flex-wrap: nowrap;
+}
+
+.tt-plan-quick-foot .tt-plan-muted {
+  min-width: 0;
+  font-size: 11px;
+}
+
+.tt-plan-quick-foot .tt-plan-text-button {
+  font-size: 11px;
+}
+
+.tt-plan-summary {
+  padding: 0 12px;
+  border-color: var(--tt-border);
+  border-radius: 10px;
+  background: var(--tt-surface-raised);
+}
+
+.tt-plan-summary-toggle,
+.tt-plan-filter-details > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 0;
+  color: var(--tt-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  list-style: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.tt-plan-summary-toggle::-webkit-details-marker,
+.tt-plan-filter-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.tt-plan-summary-toggle::after,
+.tt-plan-filter-details > summary::after {
+  content: "";
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  margin: -4px 3px 0 auto;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.tt-plan-summary[open] > summary::after,
+.tt-plan-filter-details[open] > summary::after {
+  margin-top: 3px;
+  transform: rotate(225deg);
+}
+
+.tt-plan-summary[open] {
+  padding-bottom: 12px;
+}
+
+.tt-plan-summary[open] > summary {
+  margin-bottom: 5px;
+}
+
+.tt-plan-progress-heading {
+  color: var(--tt-accent);
+}
+
+.tt-plan-progress,
+.tt-plan-month-progress {
+  background: var(--tt-accent-border);
+}
+
+.tt-plan-metrics > div + div,
+.tt-plan-card-footer {
+  border-color: var(--tt-border);
+}
+
+.tt-plan-metrics span,
+.tt-plan-summary-caption,
+.tt-plan-search > .tt-plan-icon,
+.tt-plan-card-main > .tt-plan-icon-button,
+.tt-plan-card-steps > summary,
+.tt-plan-completed > summary {
+  color: var(--tt-muted);
+}
+
+.tt-plan-summary-caption {
+  font-size: 11px;
+}
+
+.tt-plan-filters {
+  gap: 8px;
+}
+
+.tt-plan-view-pills {
+  gap: 5px;
+  margin-bottom: 0;
+}
+
+.tt-plan-pill {
+  min-height: 44px;
+  border-radius: 10px;
+}
+
+.tt-plan-pill.is-active,
+.tt-plan-day-chip.is-today,
+.tt-plan-month-chip.is-today {
+  border-color: var(--tt-accent-border);
+  background: var(--tt-accent-soft);
+  color: var(--tt-accent);
+}
+
+.tt-plan-filter-details {
+  min-width: 0;
+  padding: 0 11px;
+  border: 1px solid var(--tt-border);
+  border-radius: 10px;
+}
+
+.tt-plan-filter-details[open] {
+  padding-bottom: 10px;
+}
+
+.tt-plan-filter-details > .tt-plan-filter-row {
+  margin-bottom: 8px;
+}
+
+.tt-plan-filter-count {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--tt-accent-soft);
+  color: var(--tt-accent);
+  font-size: 11px;
+}
+
+.tt-plan-filter-count:empty {
+  display: none;
+}
+
+.tt-plan-list {
+  gap: 18px;
+}
+
+.tt-plan-group {
+  gap: 8px;
+}
+
+.tt-plan-group-title,
+.tt-plan-step-label > span,
+.tt-plan-time-comparison strong,
+.tt-plan-field > label,
+.tt-plan-step-editor-heading h3 {
+  color: var(--tt-text);
+}
+
+.tt-plan-card {
+  padding: 10px 11px;
+  border-radius: 12px;
+}
+
+.tt-plan-card-main {
+  grid-template-columns: 25px minmax(0, 1fr) 44px;
+  gap: 8px;
+}
+
+.tt-plan-card-main > .tt-plan-icon-button {
+  width: 44px;
+  min-height: 44px;
+}
+
+.tt-plan-card-title {
+  min-height: 44px;
+}
+
+.tt-plan-checkbox,
+.tt-plan-step-check {
+  border-color: var(--tt-subtle);
+  accent-color: var(--tt-accent-solid);
+}
+
+.tt-plan-badge {
+  background: var(--tt-surface-raised);
+  color: var(--tt-muted);
+}
+
+.tt-plan-priority-high,
+.tt-plan-late {
+  background: var(--tt-danger-soft);
+  color: var(--tt-danger);
+}
+
+.tt-plan-priority-normal {
+  background: var(--tt-warning-soft);
+  color: var(--tt-warning);
+}
+
+.tt-plan-priority-low {
+  background: var(--tt-success-soft);
+  color: var(--tt-success);
+}
+
+.tt-plan-doing,
+.tt-plan-repeat-help,
+.tt-plan-record-button {
+  border-color: var(--tt-accent-border);
+  background: var(--tt-accent-soft);
+  color: var(--tt-accent);
+}
+
+.tt-plan-feedback {
+  border-color: var(--tt-success-border);
+  background: var(--tt-success-soft);
+  color: var(--tt-success);
+}
+
+.tt-plan-feedback-error,
+.tt-plan-editor-error,
+.tt-plan-delete-button {
+  border-color: var(--tt-danger-border);
+  background: var(--tt-danger-soft);
+  color: var(--tt-danger);
+}
+
+.tt-plan-danger-text,
+.tt-plan-overdue .tt-plan-group-title {
+  color: var(--tt-danger);
+}
+
+.tt-plan-overdue .tt-plan-card {
+  border-color: var(--tt-danger-border);
+}
+
+.tt-plan-card.is-done {
+  background: var(--tt-surface-raised);
+}
+
+.tt-plan-card.is-done .tt-plan-card-title,
+.tt-plan-step-label.is-done > span {
+  color: var(--tt-muted);
+  text-decoration-color: var(--tt-subtle);
+}
+
+.tt-plan-empty {
+  padding: 22px 16px;
+}
+
+.tt-plan-empty > .tt-plan-icon {
+  width: 42px;
+  height: 42px;
+  margin-bottom: 10px;
+}
+
+.tt-plan-dialog[open] {
+  box-shadow: var(--tt-shadow);
+}
+
+.tt-plan-dialog-body {
+  scrollbar-color: var(--tt-border) transparent;
+}
+
+/* Theme legacy Tailwind UI without changing white labels on solid buttons. */
+html[data-theme] body .bg-white {
+  background-color: var(--tt-surface);
+}
+
+html[data-theme] body :is(.bg-gray-50, .bg-gray-100, .bg-gray-200) {
+  background-color: var(--tt-surface-raised);
+}
+
+html[data-theme] body :is(.text-gray-700, .text-gray-800, .text-gray-900) {
+  color: var(--tt-text);
+}
+
+html[data-theme] body :is(.text-gray-300, .text-gray-400, .text-gray-500, .text-gray-600) {
+  color: var(--tt-muted);
+}
+
+html[data-theme] body :is(.border, .border-b, .border-t, .border-gray-100, .border-gray-200, .border-gray-300) {
+  border-color: var(--tt-border);
+}
+
+html[data-theme] body :is(.text-indigo-500, .text-indigo-600, .text-indigo-700) {
+  color: var(--tt-accent);
+}
+
+html[data-theme] body :is(.bg-indigo-50, .bg-indigo-100) {
+  background-color: var(--tt-accent-soft);
+}
+
+html[data-theme] body :is(.bg-indigo-600, .bg-indigo-700) {
+  background-color: var(--tt-accent-solid);
+}
+
+html[data-theme] body .bg-rose-50 {
+  background-color: var(--tt-danger-soft);
+  border-color: var(--tt-danger-border);
+}
+
+html[data-theme] body .text-rose-700 {
+  color: var(--tt-danger);
+}
+
+html[data-theme] body .bg-amber-100 {
+  background-color: var(--tt-warning-soft);
+}
+
+html[data-theme] body .text-amber-800 {
+  color: var(--tt-warning);
+}
+
+html[data-theme="dark"] body .border-amber-300 {
+  border-color: #615035;
+}
+
+html[data-theme] :is(#tab-logs, #tab-analytics, #logModal, #drivePanel) :is(input:not([type="hidden"]), select, textarea) {
+  min-width: 0;
+  min-height: 44px;
+  border-color: var(--tt-border);
+  background: var(--tt-surface);
+  color: var(--tt-text);
+}
+
+#tab-logs button,
+#tab-analytics button,
+#drivePanel button,
+#logModal button {
+  min-height: 44px;
+}
+
+#drivePanel > div,
+#logModal > div {
+  max-height: calc(100vh - 20px);
+  max-height: calc(100dvh - 20px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--tt-border);
+  color: var(--tt-text);
+  scrollbar-color: var(--tt-border) transparent;
+}
+
+#drivePanel,
+#logModal,
+#clockPickerModal {
+  background: var(--tt-overlay);
+}
+
+#drivePanel > div > div:first-child > button,
+#logModal > div > div:first-child > button,
+#logList button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+#logForm :is(input:not([type="hidden"]), select) {
+  font-size: 16px;
+}
+
+#logForm .time-row {
+  grid-template-columns: minmax(0, 1fr) 110px;
+}
+
+#logForm .time-date-input {
+  font-size: 14px;
+}
+
+#logForm .time-clock-btn {
+  border-color: var(--tt-accent-border);
+  background: var(--tt-accent-soft);
+  color: var(--tt-accent);
+}
+
+/* The custom clock keeps readable, theme-appropriate hands and numerals. */
+#clockPickerModal .clock-dialog {
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  border: 1px solid var(--tt-border);
+  background: var(--tt-surface);
+  color: var(--tt-text);
+  box-shadow: var(--tt-shadow);
+}
+
+#clockPickerModal .clock-time-box {
+  background: var(--tt-surface-raised);
+  color: var(--tt-text);
+}
+
+#clockPickerModal .clock-time-box.active {
+  border-color: var(--tt-accent-border);
+  background: var(--tt-accent-soft);
+  color: var(--tt-accent);
+  box-shadow: 0 0 0 2px var(--tt-accent-soft);
+}
+
+#clockPickerModal .clock-face {
+  background: var(--tt-surface-raised);
+  box-shadow: inset 0 0 0 1px var(--tt-border);
+}
+
+#clockPickerModal .clock-number {
+  color: var(--tt-text);
+}
+
+#clockPickerModal .clock-number.inner {
+  color: var(--tt-muted);
+}
+
+#clockPickerModal .clock-number.selected {
+  background: var(--tt-accent-solid);
+  color: #fff;
+}
+
+#clockPickerModal :is(.clock-hand, .clock-center, .clock-knob) {
+  background: var(--tt-accent-solid);
+}
+
+#clockPickerModal .clock-minute-tick {
+  background: var(--tt-subtle);
+}
+
+#clockPickerModal .clock-minute-tick.major {
+  background: var(--tt-muted);
+}
+
+#clockPickerModal .text-indigo-200 {
+  color: var(--tt-accent);
+}
+
+#clockPickerModal button {
+  min-height: 44px;
+}
+
+@media (hover: hover) {
+  .tt-toolbar-action:hover,
+  .tt-settings-button:hover,
+  .tt-theme-options > button:hover,
+  .tt-plan-button:hover,
+  .tt-plan-icon-button:hover,
+  .tt-plan-pill:hover,
+  .tt-plan-day-chip:hover,
+  .tt-plan-month-chip:hover {
+    border-color: var(--tt-accent-border);
+    background: var(--tt-surface-hover);
+    color: var(--tt-accent);
+  }
+
+  .tt-plan-primary:hover,
+  .tt-settings-button.tt-primary:hover {
+    border-color: var(--tt-accent-solid);
+    background: var(--tt-accent-solid);
+    color: #fff;
+    filter: brightness(1.08);
+  }
+
+  .tt-plan-delete-button:hover,
+  .tt-settings-button.tt-danger:hover {
+    border-color: var(--tt-danger);
+    background: var(--tt-danger-soft);
+    color: var(--tt-danger);
+  }
+
+  .tt-plan-record-button:hover {
+    border-color: var(--tt-accent);
+    background: var(--tt-accent-soft);
+    color: var(--tt-accent);
+  }
+}
+
+@media (min-width: 600px) {
+  #appShell > main {
+    padding: 18px 24px;
+  }
+
+  #appHeader.tt-app-header {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+}
+
+@media (max-width: 360px) {
+  .tt-app-title {
+    gap: 6px;
+    font-size: 15px;
+  }
+
+  .tt-toolbar-actions {
+    gap: 2px;
+  }
+
+  .tt-plan-heading h2 {
+    font-size: 18px;
+  }
+
+  .tt-plan-range-controls {
+    grid-template-columns: 44px minmax(0, 1fr) 44px auto;
+    gap: 3px;
+  }
+
+  .tt-plan-range-controls .tt-plan-today {
+    padding-right: 5px;
+    padding-left: 5px;
+    font-size: 10px;
+  }
+
+  .tt-plan-date-input {
+    font-size: 12px;
+  }
+
+  .tt-plan-quick-foot .tt-plan-muted {
+    font-size: 10px;
+  }
+
+  .tt-plan-dialog-footer {
+    gap: 6px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .tt-plan-save {
+    min-width: 116px;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .tt-plan-cancel {
+    min-width: 54px;
+  }
+
+  #clockPickerModal .clock-dialog {
+    padding: 16px 12px;
+  }
+
+  #clockPickerModal .clock-face {
+    width: 260px;
+    height: 260px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
