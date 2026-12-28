@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'service-worker.js'), 'utf8');
 const ORIGIN = 'https://timetrack.example';
-const CURRENT = 'timetrack-drive-v9-planner';
+const CURRENT = 'timetrack-drive-v10-appearance';
 
 function harness({ network, keys = [CURRENT], stored = {} } = {}) {
   const listeners = {};
@@ -192,8 +192,8 @@ test('installation precaches clean core assets without storing a redirected HTML
   assert.equal(h.records.skipped, true);
   assert.equal(h.records.put.includes(ORIGIN + '/'), true);
   assert.equal(h.records.put.includes(ORIGIN + '/index.html'), false);
-  assert.equal(h.records.fetched.length, 8);
-  for (const path of ['/planner-core.js', '/planner-ui.js', '/planner.css']) {
+  assert.equal(h.records.fetched.length, 10);
+  for (const path of ['/planner-core.js', '/planner-ui.js', '/planner.css', '/appearance.js', '/appearance.css']) {
     assert.equal(h.records.put.includes(ORIGIN + path), true, `${path} must be available offline`);
   }
 });

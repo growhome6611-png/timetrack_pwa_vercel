@@ -1,16 +1,18 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="light" data-compact-header="true">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quản Lý & Theo Dõi Thời Gian Cá Nhân</title>
-    <meta name="theme-color" content="#4338ca">
-    <meta name="app-version" content="timetrack-v7-planner-20261226">
+    <meta name="theme-color" content="#f8f9fc">
+    <meta name="app-version" content="timetrack-v8-appearance-20261228">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Quản Lý Thời Gian">
+    <script src="/appearance.js"></script>
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="stylesheet" href="/planner.css">
+    <link rel="stylesheet" href="/appearance.css">
     <link rel="apple-touch-icon" href="/icon-192.png">
 
     <script src="https://cdn.tailwindcss.com"></script>
@@ -39,20 +41,18 @@
     </style>
 </head>
 <body class="bg-gray-100 font-sans antialiased text-gray-800">
-    <div class="max-w-md mx-auto bg-white min-h-screen shadow-lg flex flex-col relative pb-20">
+    <div id="appShell" class="tt-app-shell max-w-md mx-auto bg-white min-h-screen shadow-lg flex flex-col relative pb-20">
         <!-- Header -->
-        <header class="bg-indigo-700 text-white p-4 sticky top-0 z-20 shadow">
-            <div class="flex justify-between items-center mb-2">
-                <h1 class="text-base font-bold flex items-center gap-1.5"><i class="fa-solid fa-clock"></i> Quản Lý Thời Gian</h1>
-                <div class="flex gap-2">
-                    <button onclick="openDrivePanel()" title="Tài khoản & Đồng bộ" class="bg-amber-500 hover:bg-amber-400 px-2.5 py-1 rounded text-xs font-bold"><i class="fa-brands fa-google-drive mr-1"></i>Drive</button>
-                    <button onclick="exportData()" title="Xuất dữ liệu" class="bg-indigo-600 hover:bg-indigo-500 px-2.5 py-1 rounded text-xs"><i class="fa-solid fa-download"></i></button>
-                    <button onclick="document.getElementById('importFile').click()" title="Nhập dữ liệu" class="bg-indigo-600 hover:bg-indigo-500 px-2.5 py-1 rounded text-xs"><i class="fa-solid fa-upload"></i></button>
-                    <input type="file" id="importFile" class="hidden" onchange="importData(event)">
-                    <button id="installAppBtn" class="hidden bg-indigo-600 hover:bg-indigo-500 px-2.5 py-1 rounded text-xs" title="Cài ứng dụng"><i class="fa-solid fa-mobile-screen-button"></i></button>
+        <header id="appHeader" class="tt-app-header">
+            <div class="tt-app-toolbar">
+                <h1 class="tt-app-title"><i class="fa-regular fa-clock" aria-hidden="true"></i><span>Quản lý thời gian</span></h1>
+                <div class="tt-toolbar-actions">
+                    <button id="themeQuickToggle" type="button" class="tt-toolbar-action" onclick="TimeTrackAppearance.toggleTheme()" aria-label="Đổi giao diện sáng hoặc tối" aria-pressed="false" title="Chuyển sang giao diện tối"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+                    <button id="settingsButton" type="button" class="tt-toolbar-action" onclick="TimeTrackAppearance.openSettings()" aria-label="Cài đặt" aria-haspopup="dialog" title="Cài đặt"><i class="fa-solid fa-gear" aria-hidden="true"></i><span id="toolbarSyncIndicator" class="tt-sync-dot" data-state="local" aria-hidden="true"></span></button>
                 </div>
             </div>
 
+            <div id="headerDetails" class="tt-header-details">
             <!-- Tài khoản Google Drive -->
             <div class="w-full mb-2 bg-indigo-800/80 rounded-lg px-3 py-2 text-xs border border-indigo-500/40">
                 <div class="flex items-center justify-between gap-2">
@@ -70,7 +70,7 @@
                 </div>
             </div>
             <!-- Tổng quan ngày -->
-            <div class="bg-indigo-800/60 rounded-xl p-3 backdrop-blur-sm">
+            <div class="tt-daily-overview bg-indigo-800/60 rounded-xl p-3 backdrop-blur-sm">
                 <p class="text-xs text-indigo-200">Tổng thời gian ghi nhận hôm nay</p>
                 <h2 id="totalTimeToday" class="text-2xl font-extrabold tracking-tight">0 giờ 0 phút</h2>
                 <div class="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-indigo-600/50 text-xs">
@@ -78,11 +78,12 @@
                     <div><span class="text-indigo-300">Phát triển bản thân (Đọc/Tập):</span> <span id="summaryGrowth" class="font-bold">0 phút</span></div>
                 </div>
             </div>
+            </div>
         </header>
 
         <!-- Navigation Tabs -->
-        <nav class="flex bg-white border-b border-gray-200 overflow-x-auto text-xs font-semibold sticky top-[198px] z-10 shadow-sm">
-            <button onclick="switchTab('logs')" id="nav-logs" class="flex-1 py-3 px-2 text-center border-b-2 border-indigo-600 text-indigo-700 whitespace-nowrap"><i class="fa-solid fa-list-check mr-1"></i> Nhật Ký</button>
+        <nav id="appNav" class="tt-app-nav flex bg-white border-b border-gray-200 overflow-x-auto text-xs font-semibold sticky top-[198px] z-10 shadow-sm" aria-label="Điều hướng chính">
+            <button onclick="switchTab('logs')" id="nav-logs" aria-current="page" class="flex-1 py-3 px-2 text-center border-b-2 border-indigo-600 text-indigo-700 whitespace-nowrap"><i class="fa-solid fa-list-check mr-1"></i> Nhật Ký</button>
             <button onclick="switchTab('planner')" id="nav-planner" class="flex-1 py-3 px-2 text-center border-b-2 border-transparent text-gray-500 whitespace-nowrap"><i class="fa-solid fa-list-check mr-1"></i> Kế hoạch</button>
             <button onclick="switchTab('analytics')" id="nav-analytics" class="flex-1 py-3 px-2 text-center border-b-2 border-transparent text-gray-500 whitespace-nowrap"><i class="fa-solid fa-chart-pie mr-1"></i> Thống Kê</button>
         </nav>
@@ -219,7 +220,7 @@
             <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl p-4 text-xs">
                 <div class="flex justify-between items-center border-b pb-2 mb-3">
                     <h3 class="font-bold text-sm text-indigo-700"><i class="fa-brands fa-google-drive mr-1"></i> Tài khoản & Đồng bộ Drive</h3>
-                    <button onclick="closeDrivePanel()" class="text-gray-400"><i class="fa-solid fa-xmark text-lg"></i></button>
+                    <button type="button" onclick="closeDrivePanel()" class="text-gray-400" aria-label="Đóng tùy chọn Drive"><i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i></button>
                 </div>
                 <div class="space-y-2.5">
                     <div class="bg-gray-50 rounded-lg p-3 border"><span class="text-gray-500">Tài khoản:</span><br><strong id="drivePanelEmail" class="text-sm">Chưa kết nối</strong></div>
@@ -313,6 +314,53 @@
         </div>
     </div>
 
+    <dialog id="settingsDialog" class="tt-settings-dialog" aria-labelledby="settingsTitle">
+        <header class="tt-settings-head">
+            <h2 id="settingsTitle">Cài đặt</h2>
+            <button type="button" class="tt-toolbar-action" onclick="TimeTrackAppearance.closeSettings()" aria-label="Đóng cài đặt"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </header>
+        <div class="tt-settings-body">
+            <section class="tt-settings-section" aria-labelledby="appearanceGroupTitle">
+                <h3 id="appearanceGroupTitle">Giao diện</h3>
+                <div class="tt-theme-options" role="group" aria-label="Chọn giao diện">
+                    <button type="button" data-theme-choice="light" aria-pressed="false" onclick="TimeTrackAppearance.setTheme('light')"><i class="fa-regular fa-sun" aria-hidden="true"></i><span>Sáng</span></button>
+                    <button type="button" data-theme-choice="dark" aria-pressed="false" onclick="TimeTrackAppearance.setTheme('dark')"><i class="fa-regular fa-moon" aria-hidden="true"></i><span>Tối</span></button>
+                    <button type="button" data-theme-choice="system" aria-pressed="true" onclick="TimeTrackAppearance.setTheme('system')"><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i><span>Theo máy</span></button>
+                </div>
+                <p id="themeChoiceCaption" class="tt-setting-help">Tự đổi theo giao diện của điện thoại hoặc máy tính.</p>
+                <label class="tt-setting-row" for="compactHeaderToggle">
+                    <span><strong>Thu gọn phần đầu</strong><span class="tt-setting-help">Ẩn tài khoản và tổng thời gian để có thêm chỗ cho công việc.</span></span>
+                    <input id="compactHeaderToggle" type="checkbox" role="switch" checked onchange="TimeTrackAppearance.setCompactHeader(this.checked)">
+                </label>
+                <p id="appearanceNotice" class="tt-setting-help" role="status" hidden></p>
+            </section>
+            <section class="tt-settings-section" aria-labelledby="syncSettingsTitle">
+                <h3 id="syncSettingsTitle">Tài khoản & đồng bộ</h3>
+                <div class="tt-settings-account">
+                    <span id="settingsDriveEmail">Chưa kết nối Google Drive</span>
+                    <span id="settingsDriveState" data-state="local">Lưu trên thiết bị</span>
+                </div>
+                <button id="settingsDriveLogin" type="button" class="tt-settings-button tt-primary" onclick="connectGoogleDrive(false)"><i class="fa-brands fa-google" aria-hidden="true"></i>Đăng nhập Google</button>
+                <div id="settingsDriveConnected" class="tt-settings-actions" hidden>
+                    <button id="settingsSyncButton" type="button" class="tt-settings-button tt-primary" onclick="syncNow()"><i class="fa-solid fa-rotate" aria-hidden="true"></i>Đồng bộ ngay</button>
+                    <button id="settingsDriveMoreButton" type="button" class="tt-settings-button" onclick="openDriveOptionsFromSettings()"><i class="fa-solid fa-cloud" aria-hidden="true"></i>Tùy chọn Drive</button>
+                    <button type="button" class="tt-settings-button" onclick="switchGoogleAccount()"><i class="fa-solid fa-right-left" aria-hidden="true"></i>Đổi tài khoản</button>
+                    <button type="button" class="tt-settings-button tt-danger" onclick="signOutGoogleDrive()"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>Đăng xuất</button>
+                </div>
+            </section>
+            <section class="tt-settings-section" aria-labelledby="backupSettingsTitle">
+                <h3 id="backupSettingsTitle">Dữ liệu & ứng dụng</h3>
+                <div class="tt-settings-actions">
+                    <button id="settingsExportButton" type="button" class="tt-settings-button" onclick="exportData()"><i class="fa-solid fa-download" aria-hidden="true"></i>Xuất dữ liệu</button>
+                    <button id="settingsImportButton" type="button" class="tt-settings-button" onclick="document.getElementById('importFile').click()"><i class="fa-solid fa-upload" aria-hidden="true"></i>Nhập dữ liệu</button>
+                </div>
+                <input type="file" id="importFile" accept=".json,application/json" class="hidden" onchange="importData(event)">
+                <button id="installAppBtn" type="button" class="tt-settings-button hidden" title="Cài ứng dụng"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i>Cài lên màn hình chính</button>
+            </section>
+        </div>
+        <footer class="tt-settings-footer"><button type="button" class="tt-settings-button tt-primary" onclick="TimeTrackAppearance.closeSettings()">Xong</button></footer>
+    </dialog>
+
     <script src="/planner-core.js"></script>
     <script src="/planner-ui.js"></script>
 
@@ -385,13 +433,16 @@
             ['logs', 'planner', 'analytics'].forEach(id => {
                 document.getElementById('tab-' + id).classList.add('hidden');
                 document.getElementById('nav-' + id).className = "flex-1 py-3 px-2 text-center border-b-2 border-transparent text-gray-500 whitespace-nowrap text-xs";
+                document.getElementById('nav-' + id).removeAttribute('aria-current');
             });
             document.getElementById('tab-' + tabId).classList.remove('hidden');
             document.getElementById('nav-' + tabId).className = "flex-1 py-3 px-2 text-center border-b-2 border-indigo-600 text-indigo-700 font-bold whitespace-nowrap text-xs";
+            document.getElementById('nav-' + tabId).setAttribute('aria-current', 'page');
             document.getElementById('primaryAddButton').setAttribute('aria-label', tabId === 'planner' ? 'Thêm công việc kế hoạch' : 'Ghi nhận hoạt động mới');
             document.getElementById('primaryAddButton').classList.toggle('hidden', tabId === 'planner');
             if(tabId === 'analytics') renderAnalyticsCharts();
             if(tabId === 'planner') TimeTrackPlanner.render();
+            if(window.TimeTrackAppearance) window.TimeTrackAppearance.rememberTab(tabId);
         }
 
         function initApp() {
@@ -410,13 +461,27 @@
             setDateTimeValue('end', localISOTime);
 
             renderCategoryDropdown();
+            if(window.TimeTrackAppearance) window.TimeTrackAppearance.init({
+                getAccount: () => ({
+                    connected: serverDriveConnected,
+                    email: activeDriveEmail,
+                    status: document.getElementById('driveAccountBadge').textContent,
+                    ok: document.getElementById('driveAccountBadge').classList.contains('bg-emerald-600')
+                }),
+                onThemeChange: () => refreshChartAppearance()
+            });
             updateAllUI();
+            if(window.TimeTrackAppearance) switchTab(window.TimeTrackAppearance.getPreferences().lastTab);
 
             // Keep navigation below the actual header height on small screens
             // and when account details or system font size change.
             const appHeader = document.querySelector('body > div > header');
             const appNav = document.querySelector('body > div > nav');
-            const positionNavigation = () => { appNav.style.top = appHeader.getBoundingClientRect().height + 'px'; };
+            const positionNavigation = () => {
+                const height = appHeader.getBoundingClientRect().height + 'px';
+                appNav.style.top = height;
+                document.documentElement.style.setProperty('--tt-header-height', height);
+            };
             positionNavigation();
             if(typeof ResizeObserver === 'function') new ResizeObserver(positionNavigation).observe(appHeader);
             window.addEventListener('resize', positionNavigation);
@@ -646,10 +711,12 @@
             drawClockHand(face,(dialHour%12)*30,isInner?25:40);
         }
         function renderMinuteFace(face){
+            const tickRadius = (face.clientWidth || 300) / 2 - 8;
             for(let i=0;i<60;i++){
                 const tick=document.createElement('div');
                 tick.className='clock-minute-tick'+(i%5===0?' major':'');
-                tick.style.transform=`translate(-50%,-142px) rotate(${i*6}deg)`;
+                tick.style.transformOrigin = '50% ' + tickRadius + 'px';
+                tick.style.transform=`translate(-50%,-${tickRadius}px) rotate(${i*6}deg)`;
                 face.appendChild(tick);
             }
             for(let m=0;m<60;m+=5) addClockNumber(face,pad2(m),m*6,40,clockPickerState.minute===m,false);
@@ -904,7 +971,7 @@
                         ctx.fillText(txt, x, y);
                     } else if(chart.config.type === 'bar') {
                         const p = el.tooltipPosition();
-                        ctx.fillStyle = '#4338ca';
+                        ctx.fillStyle = window.TimeTrackAppearance ? window.TimeTrackAppearance.chartColors().accent : '#4338ca';
                         if(chart.options.indexAxis === 'y') {
                             ctx.textAlign = 'left';
                             ctx.fillText(txt, Math.min(p.x + 6, chart.chartArea.right - 18), p.y);
@@ -993,6 +1060,23 @@
             }
         }
 
+        function refreshChartAppearance() {
+            if(!window.TimeTrackAppearance) return;
+            const theme = window.TimeTrackAppearance.chartColors();
+            [dailyPieChartInstance, totalAnalyticsChartInstance].forEach(chart => {
+                if(!chart) return;
+                chart.options.color = theme.text;
+                chart.options.plugins.legend.labels.color = theme.text;
+                chart.data.datasets.forEach(dataset => { dataset.borderColor = theme.surface; });
+                Object.values(chart.options.scales || {}).forEach(scale => {
+                    if(scale.ticks) scale.ticks.color = theme.text;
+                    if(scale.title) scale.title.color = theme.text;
+                    if(scale.grid) scale.grid.color = theme.grid;
+                });
+                chart.update('none');
+            });
+        }
+
         function buildTimeChart(canvasId, oldInstance, entries, chartType, onItemClick = null) {
             const canvas = document.getElementById(canvasId);
             const ctx = canvas.getContext('2d');
@@ -1005,6 +1089,7 @@
             const rawMinutes = safeEntries.map(x => x.minutes);
             const hours = rawMinutes.map(m => Number((m / 60).toFixed(2)));
             const colors = ['#6366f1', '#3b82f6', '#10b981', '#f59e0b', '#f43f5e', '#8b5cf6', '#ec4899', '#64748b', '#06b6d4', '#84cc16'];
+            const theme = window.TimeTrackAppearance ? window.TimeTrackAppearance.chartColors() : {text:'#475569', grid:'#e5e9f2', surface:'#ffffff', accent:'#4338ca'};
 
             return new Chart(ctx, {
                 type: actualType,
@@ -1017,17 +1102,18 @@
                         rawMinutes,
                         backgroundColor: colors.slice(0, labels.length),
                         borderWidth: actualType === 'bar' ? 0 : 1,
-                        borderColor: '#ffffff'
+                        borderColor: theme.surface
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    color: theme.text,
                     indexAxis: isHorizontal ? 'y' : 'x',
                     layout: { padding: actualType === 'bar' ? {top: 18, right: isHorizontal ? 42 : 8} : 4 },
                     scales: actualType === 'bar' ? {
-                        y: isHorizontal ? { ticks: { font: {size: 10}, autoSkip: false } } : { beginAtZero: true, title: {display:true, text:'Giờ'}, ticks: {font:{size:10}} },
-                        x: isHorizontal ? { beginAtZero: true, title: {display:true, text:'Giờ'}, ticks: {font:{size:10}} } : { ticks: { font: {size: 10}, autoSkip: false, maxRotation: 35, minRotation: 0 } }
+                        y: isHorizontal ? { grid:{color:theme.grid}, ticks: { color:theme.text, font: {size: 10}, autoSkip: false } } : { beginAtZero: true, grid:{color:theme.grid}, title: {display:true, text:'Giờ',color:theme.text}, ticks: {color:theme.text,font:{size:10}} },
+                        x: isHorizontal ? { beginAtZero: true, grid:{color:theme.grid}, title: {display:true, text:'Giờ',color:theme.text}, ticks: {color:theme.text,font:{size:10}} } : { grid:{color:theme.grid}, ticks: { color:theme.text, font: {size: 10}, autoSkip: false, maxRotation: 35, minRotation: 0 } }
                     } : {},
                     onClick: (event, activeEls) => {
                         if(typeof onItemClick !== 'function' || !hasData || !activeEls || !activeEls.length) return;
@@ -1044,13 +1130,15 @@
                             position: 'bottom',
                             labels: {
                                 boxWidth: 10,
+                                color: theme.text,
                                 font: { size: 10 },
                                 generateLabels(chart) {
                                     const ds = chart.data.datasets[0];
                                     return chart.data.labels.map((label, i) => ({
                                         text: `${label} — ${formatCompactDuration(ds.rawMinutes[i] || 0)}`,
                                         fillStyle: Array.isArray(ds.backgroundColor) ? ds.backgroundColor[i] : ds.backgroundColor,
-                                        strokeStyle: '#fff',
+                                        strokeStyle: ds.borderColor,
+                                        fontColor: chart.options.color,
                                         lineWidth: 0,
                                         index: i,
                                         hidden: false
@@ -1287,6 +1375,7 @@
         const b = document.getElementById('driveAccountBadge');
         if(t) t.innerText = text;
         if(b) { b.innerText = text; b.className = ok ? 'bg-emerald-600 px-2 py-0.5 rounded text-[10px] font-bold' : 'bg-amber-500 px-2 py-0.5 rounded text-[10px] font-bold'; }
+        if(window.TimeTrackAppearance) window.TimeTrackAppearance.refreshAccount();
     }
 
     function refreshDriveUI() {
@@ -1299,6 +1388,7 @@
         document.getElementById('driveSwitchBtn').classList.toggle('hidden', !logged);
         document.getElementById('driveLogoutBtn').classList.toggle('hidden', !logged);
         if(!logged) setDriveState('Cục bộ', false);
+        if(window.TimeTrackAppearance) window.TimeTrackAppearance.refreshAccount();
     }
 
     function openDrivePanel() {
@@ -1306,7 +1396,25 @@
         document.getElementById('drivePanel').classList.remove('hidden');
         refreshDriveUI();
     }
-    function closeDrivePanel() { document.getElementById('drivePanel').classList.add('hidden'); }
+    function openDriveOptionsFromSettings() {
+        const settings = document.getElementById('settingsDialog');
+        const showPanel = () => {
+            openDrivePanel();
+            const panel = document.getElementById('drivePanel');
+            if(!panel.classList.contains('hidden')) panel.querySelector('button').focus({ preventScroll:true });
+        };
+        if(settings && settings.open) {
+            settings.addEventListener('close', showPanel, { once:true });
+            window.TimeTrackAppearance.closeSettings();
+        } else showPanel();
+    }
+    function closeDrivePanel() {
+        const panel = document.getElementById('drivePanel');
+        const wasOpen = !panel.classList.contains('hidden');
+        panel.classList.add('hidden');
+        const settings = document.getElementById('settingsButton');
+        if(wasOpen && settings && typeof settings.focus === 'function') settings.focus({ preventScroll:true });
+    }
 
     function saveData() {
         db = normalizeTimeTrackDB(db);

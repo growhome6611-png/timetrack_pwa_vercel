@@ -53,6 +53,7 @@ function harness(initial = data(), options = {}) {
       const classes = new Set();
       nodes.set(id, { innerText: '', className: '', classList: {
         add: value => classes.add(value), remove: value => classes.delete(value),
+        contains: value => classes.has(value),
         toggle: (value, force) => force ? classes.add(value) : classes.delete(value),
       } });
     }

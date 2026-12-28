@@ -13,7 +13,7 @@ node --test tests/*.test.cjs
 | Tệp | Phạm vi |
 | --- | --- |
 | `auth.test.cjs` | Các quyền OAuth của TimeTrack, đổi tài khoản, callback, logout, session, làm mới access token và API Drive. |
-| `service-worker.test.cjs` | API/auth không bị cache; giao diện ngoại tuyến; cập nhật cache; ba tài nguyên mới của Kế hoạch. |
+| `service-worker.test.cjs` | API/auth không bị cache; giao diện ngoại tuyến; cập nhật cache; tài nguyên Kế hoạch và giao diện sáng/tối. |
 | `planner-core.test.cjs` | Ngày/tuần/tháng/năm, múi giờ, checklist, lọc/sắp xếp, lịch lặp, nhận diện bản ghi, dấu xóa và cộng thời gian thực tế. |
 | `planner-sync.test.cjs` | Hợp nhất kế hoạch với bản Drive cũ/mới, hàng đợi ghi, thay đổi trong lúc đang đồng bộ, đổi tài khoản và lỗi mạng. |
 
@@ -48,3 +48,17 @@ Các luồng cần kiểm tra trước khi phát hành:
 9. Kiểm tra màn hình 360px, 390px và máy tính; không tràn ngang; cửa sổ thêm/sửa cuộn được và nút Lưu luôn thao tác được.
 
 Kết quả kiểm tra OAuth giả lập không thay thế việc xác nhận biến môi trường và tài khoản Google trên đúng deployment Vercel. Khi kiểm tra ngoại tuyến thật, tải ứng dụng đầy đủ một lần và đợi service worker hoạt động trước khi ngắt mạng.
+
+## Kiểm tra giao diện V8
+
+Chạy kiểm tra Kế hoạch ở trên cùng với:
+
+```sh
+python3 tests/appearance-browser.py --output /tmp/timetrack-appearance-artifacts
+```
+
+Script này dùng cùng các tùy chọn `--browser`, `--launch-config` và `--assets`. Khi cung cấp Tailwind đã biên dịch, cần biên dịch từ `index.html`, `planner-ui.js` và `appearance.js` của bản đang kiểm tra.
+
+Các tình huống được kiểm tra gồm: giao diện sáng/tối/theo máy; thay đổi giao diện hệ thống; đổi nhanh; lưu lựa chọn và tab gần nhất sau tải lại; thu gọn/mở lại phần đầu; vị trí thanh điều hướng; mở/đóng tổng quan và bộ lọc; hộp Cài đặt ở màn hình điện thoại, máy tính bảng và chiều cao ngắn; bàn phím Escape và khôi phục tiêu điểm; khả năng tiếp cận tài khoản/xuất/nhập; độ tương phản của chữ và ô nhập ở nền tối.
+
+Script đối chiếu dữ liệu công việc trong bộ nhớ và bộ nhớ cục bộ trước/sau thao tác giao diện. Các yêu cầu API chỉ được giả lập với trạng thái chưa kết nối; script không đăng nhập, đồng bộ hoặc sử dụng dữ liệu thật. Báo cáo ghi rõ các mẫu tương phản và ảnh chụp đã kiểm tra, không thay thế đánh giá khả năng tiếp cận đầy đủ.
